@@ -1,5 +1,7 @@
 # Sortir
 
+[![CI](https://github.com/Irfandroid/sortir/actions/workflows/ci.yml/badge.svg)](https://github.com/Irfandroid/sortir/actions/workflows/ci.yml)
+
 **AI lead triage with human approval.** Sortir turns an unstructured inbound lead into a reviewed next action: it extracts the commercial facts, scores fit with deterministic rules, routes the lead, drafts a reply, and records the human decision.
 
 ![Sortir inbox](docs/inbox.png)
