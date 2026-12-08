@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 SCHEMA = """
@@ -42,7 +42,7 @@ CREATE INDEX IF NOT EXISTS idx_events_lead ON events(lead_id, id);
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def connect(path: Path) -> sqlite3.Connection:
@@ -170,7 +170,7 @@ def seed_demo(path: Path) -> int:
         count = conn.execute("SELECT COUNT(*) FROM leads").fetchone()[0]
         if count:
             return 0
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         for item in SEED_LEADS:
             created = (now - timedelta(minutes=item["minutes_ago"])).isoformat(timespec="seconds")
             conn.execute(

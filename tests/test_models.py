@@ -2,8 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from app.models import OutputValidationError, detect_injection, parse_analysis, parse_draft
-
+from app.models import (
+    OutputValidationError,
+    detect_injection,
+    parse_analysis,
+    parse_draft,
+)
 
 MESSAGE = "We have budget approved for Q1 and need a demo this week. Can you support NetSuite?"
 

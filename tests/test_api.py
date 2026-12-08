@@ -7,7 +7,6 @@ from app.config import Settings
 from app.llm import MockLLM
 from app.main import create_app
 
-
 ANALYSIS = {
     "intent": "demo",
     "company": "Acme Freight",

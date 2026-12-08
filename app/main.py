@@ -5,11 +5,11 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from . import service
 from .config import BASE_DIR, Settings
 from .db import connect, init_db, seed_demo
 from .llm import LLMClient, LLMError, get_llm
 from .models import Decision, Draft, LeadIntake, OutputValidationError
-from . import service
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 

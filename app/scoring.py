@@ -37,11 +37,11 @@ def build_triage(analysis: Analysis, injection_risk: bool = False) -> Triage:
 
     if analysis.intent == "spam":
         priority = "low"
-    elif injection_risk:
-        priority = "high"
-    elif analysis.intent == "support" and analysis.urgency == "high":
-        priority = "high"
-    elif score >= 70:
+    elif (
+        injection_risk
+        or (analysis.intent == "support" and analysis.urgency == "high")
+        or score >= 70
+    ):
         priority = "high"
     elif score >= 45:
         priority = "medium"

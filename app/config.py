@@ -34,7 +34,7 @@ class Settings:
     request_timeout: float
 
     @classmethod
-    def from_env(cls, env_file: Path | None = None) -> "Settings":
+    def from_env(cls, env_file: Path | None = None) -> Settings:
         load_env_file(env_file or BASE_DIR / ".env")
         db_value = os.environ.get("SORTIR_DB", "data/sortir.db")
         db_path = Path(db_value)
@@ -57,6 +57,4 @@ class Settings:
             return bool(self.gemini_api_key)
         if self.llm_provider == "ollama":
             return bool(self.ollama_base_url)
-        if self.llm_provider == "mock":
-            return True
-        return False
+        return self.llm_provider == "mock"

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import statistics
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -19,7 +19,12 @@ from .models import (
     parse_analysis,
     parse_draft,
 )
-from .prompts import ANALYSIS_SYSTEM, DRAFT_SYSTEM, build_analysis_prompt, build_draft_prompt
+from .prompts import (
+    ANALYSIS_SYSTEM,
+    DRAFT_SYSTEM,
+    build_analysis_prompt,
+    build_draft_prompt,
+)
 from .scoring import build_triage
 
 
@@ -117,7 +122,7 @@ def stats(conn) -> dict[str, Any]:
     review = conn.execute(
         "SELECT COUNT(*) FROM leads WHERE status IN ('analyzed', 'drafted')"
     ).fetchone()[0]
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(UTC).date().isoformat()
     cleared_today = conn.execute(
         "SELECT COUNT(*) FROM leads WHERE status = 'approved' AND substr(decided_at, 1, 10) = ?",
         (today,),
