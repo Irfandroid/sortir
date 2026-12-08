@@ -1,0 +1,13 @@
+.env
+data/*.db
+data/*.db-*
+__pycache__/
+*.pyc
+.pytest_cache/
+.pytest_tmp/
+.venv/
+.venv-win/
+node_modules/
+.impeccable/review/
+.impeccable/build/
+.impeccable/mocks/

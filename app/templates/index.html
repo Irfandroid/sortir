@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Sortir - lead triage with human approval</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/static/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body data-provider="{{ provider }}" data-provider-ready="{{ 'true' if provider_ready else 'false' }}" data-demo="{{ 'true' if demo else 'false' }}">
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 13h5l2 3h2l2-3h5"/></symbol>
+      <symbol id="i-method" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 9v5M12 17h.01"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="rail">
+        <a class="brand" href="/" aria-label="Sortir home">
+          <span class="brand-mark">S</span>
+          <span class="brand-word">Sortir</span>
+          <span class="brand-dot" aria-hidden="true"></span>
+        </a>
+        <p class="rail-label">Workspace</p>
+        <nav class="rail-nav" aria-label="Workspace">
+          <a class="rail-item is-active" href="/" aria-current="page" aria-label="Inbox">
+            <svg aria-hidden="true"><use href="#i-inbox"></use></svg>
+            <span>Inbox</span>
+            <span class="nav-count" id="nav-open-count">–</span>
+          </a>
+          <button class="rail-item" type="button" id="method-button" aria-label="Method">
+            <svg aria-hidden="true"><use href="#i-method"></use></svg>
+            <span>Method</span>
+          </button>
+        </nav>
+        <div class="rail-foot">
+          <div class="provider" id="provider-status">
+            <span class="pulse" aria-hidden="true"></span>
+            <span id="provider-label">{{ provider }}</span>
+            <span class="provider-state" id="provider-state">{{ 'ready' if provider_ready else 'not configured' }}</span>
+          </div>
+          <p class="demo-note">Synthetic demo data</p>
+          <p class="rail-signature">Human approval required</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Inbound desk</p>
+            <h1>Lead inbox</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="search">
+              <svg aria-hidden="true"><use href="#i-search"></use></svg>
+              <span class="sr-only">Search leads</span>
+              <input id="search" type="search" placeholder="Search name, company, message" autocomplete="off" />
+              <kbd>/</kbd>
+            </label>
+            <button class="btn btn-primary" type="button" id="new-lead-button">
+              <svg aria-hidden="true"><use href="#i-plus"></use></svg>
+              New lead
+            </button>
+          </div>
+        </header>
+
+        <section class="dispatch-strip" aria-label="Inbox summary">
+          <div class="dispatch-cell">
+            <span class="dispatch-label">Open</span>
+            <strong id="stat-open">–</strong>
+            <span class="dispatch-foot">in queue</span>
+          </div>
+          <div class="dispatch-cell">
+            <span class="dispatch-label">High priority</span>
+            <strong id="stat-high">–</strong>
+            <span class="dispatch-foot">needs a first touch</span>
+          </div>
+          <div class="dispatch-cell">
+            <span class="dispatch-label">Awaiting review</span>
+            <strong id="stat-review">–</strong>
+            <span class="dispatch-foot">analysis ready</span>
+          </div>
+          <div class="dispatch-cell">
+            <span class="dispatch-label">Cleared today</span>
+            <strong id="stat-cleared">–</strong>
+            <span class="dispatch-foot">human approved</span>
+          </div>
+        </section>
+
+        <section class="board" aria-label="Lead workspace">
+          <section class="queue-panel" aria-label="Lead queue">
+            <div class="queue-toolbar">
+              <div class="segmented" role="tablist" aria-label="Lead status filters">
+                <button class="segment is-active" type="button" role="tab" aria-selected="true" data-filter="open">Open</button>
+                <button class="segment" type="button" role="tab" aria-selected="false" data-filter="cleared">Cleared</button>
+                <button class="segment" type="button" role="tab" aria-selected="false" data-filter="rejected">Rejected</button>
+                <button class="segment" type="button" role="tab" aria-selected="false" data-filter="spam">Spam</button>
+              </div>
+              <span class="queue-count" id="queue-count">–</span>
+            </div>
+            <div class="queue-head" aria-hidden="true">
+              <span>Lead</span><span>Signal</span><span>Owner</span><span>Age</span>
+            </div>
+            <div class="lead-list" id="lead-list" role="listbox" aria-label="Leads"></div>
+            <div class="queue-empty" id="queue-empty" hidden>
+              <svg aria-hidden="true"><use href="#i-inbox"></use></svg>
+              <h2>Nothing in this queue.</h2>
+              <p>Try another filter, or add a lead to see the flow.</p>
+            </div>
+            <div class="queue-foot">
+              <span><kbd>J</kbd><kbd>K</kbd> move</span>
+              <span><kbd>A</kbd> analyse</span>
+              <span><kbd>Enter</kbd> open</span>
+            </div>
+          </section>
+
+          <section class="detail-panel" id="detail-panel" aria-label="Lead detail">
+            <div class="detail-empty" id="detail-empty">
+              <div class="empty-mark" aria-hidden="true">S</div>
+              <h2>Pick a lead to start the run.</h2>
+              <p>The queue is ranked by signal, not arrival. Select a row to read the message, the model's evidence, and the reply waiting for your stamp.</p>
+            </div>
+            <article class="slip" id="detail-content" hidden>
+              <header class="slip-head">
+                <div class="slip-title">
+                  <p class="eyebrow" id="detail-meta">–</p>
+                  <h2 id="detail-company">–</h2>
+                  <p class="slip-contact"><strong id="detail-name">–</strong><span id="detail-email">–</span></p>
+                </div>
+                <div class="slip-status" id="detail-status">New</div>
+              </header>
+
+              <section class="message-block" aria-labelledby="message-label">
+                <div class="section-line">
+                  <p class="section-label" id="message-label">Inbound message</p>
+                  <span class="source-tag" id="detail-source">–</span>
+                </div>
+                <p class="message-text" id="detail-message">–</p>
+                <div class="message-foot">
+                  <span id="detail-created">–</span>
+                  <span class="injection-note" id="injection-note" hidden><svg aria-hidden="true"><use href="#i-alert"></use></svg> Instruction-like text detected</span>
+                </div>
+              </section>
+
+              <section class="analysis-block" id="analysis-block" aria-labelledby="analysis-label">
+                <div class="analysis-head">
+                  <div>
+                    <p class="section-label" id="analysis-label">Model read</p>
+                    <h3>Evidence, not a verdict.</h3>
+                  </div>
+                  <div class="score-stamp"><strong id="score-value">–</strong><span>/100</span></div>
+                </div>
+                <div class="score-bar" aria-hidden="true"><span id="score-fill"></span></div>
+                <div class="triage-grid">
+                  <div><span>Intent</span><strong id="triage-intent">–</strong></div>
+                  <div><span>Budget</span><strong id="triage-budget">–</strong></div>
+                  <div><span>Timeline</span><strong id="triage-timeline">–</strong></div>
+                  <div><span>Route</span><strong id="triage-route">–</strong></div>
+                </div>
+                <ul class="reasons" id="reasons"></ul>
+                <div class="evidence" id="evidence"></div>
+                <p class="model-note" id="model-note">Quotes are checked against the original message.</p>
+                <div class="analysis-empty" id="analysis-empty">
+                  <p>No model read yet. Analyse to extract intent, budget, timeline, and quotes.</p>
+                  <button class="btn btn-secondary" type="button" id="analyze-button">
+                    <svg aria-hidden="true"><use href="#i-spark"></use></svg>
+                    Analyse lead
+                  </button>
+                </div>
+                <div class="analysis-loading" id="analysis-loading" hidden>
+                  <span class="scanline" aria-hidden="true"></span>
+                  <p>Reading the lead. No decision is made until you approve.</p>
+                </div>
+                <div class="inline-error" id="analysis-error" hidden role="alert"></div>
+              </section>
+
+              <section class="draft-block" id="draft-block" aria-labelledby="draft-label" hidden>
+                <div class="section-line">
+                  <p class="section-label" id="draft-label">Reply draft</p>
+                  <span class="draft-state" id="draft-state">Not drafted</span>
+                </div>
+                <label class="field">
+                  <span>Subject</span>
+                  <input id="draft-subject" type="text" maxlength="140" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>Body</span>
+                  <textarea id="draft-body" rows="8" maxlength="1400"></textarea>
+                </label>
+                <p class="draft-hint">Edit anything before approval. Nothing sends from this demo.</p>
+                <div class="draft-actions">
+                  <button class="btn btn-secondary" type="button" id="generate-draft-button">
+                    <svg aria-hidden="true"><use href="#i-spark"></use></svg>
+                    <span id="generate-draft-label">Generate draft</span>
+                  </button>
+                  <button class="btn btn-ghost" type="button" id="save-draft-button">Save changes</button>
+                </div>
+                <div class="inline-error" id="draft-error" hidden role="alert"></div>
+              </section>
+
+              <section class="audit-block" id="audit-block" aria-labelledby="audit-label">
+                <div class="section-line">
+                  <p class="section-label" id="audit-label">Audit trail</p>
+                  <span class="audit-count" id="audit-count">0 events</span>
+                </div>
+                <ol class="audit-list" id="audit-list"></ol>
+              </section>
+            </article>
+
+            <footer class="slip-actions" id="slip-actions" hidden>
+              <div class="action-context" id="action-context">Approve only after reading the evidence and the reply.</div>
+              <div class="action-buttons">
+                <button class="btn btn-ghost btn-danger" type="button" id="reject-button">Reject</button>
+                <button class="btn btn-ghost" type="button" id="spam-button">Spam</button>
+                <button class="btn btn-primary" type="button" id="approve-button">
+                  <svg aria-hidden="true"><use href="#i-check"></use></svg>
+                  Approve &amp; clear
+                </button>
+              </div>
+            </footer>
+
+            <div class="stamp" id="stamp" hidden aria-hidden="true">
+              <span>Cleared</span>
+              <small id="stamp-time"></small>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="new-lead-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="new-lead-title">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">Intake</p>
+            <h2 id="new-lead-title">Add a lead</h2>
+          </div>
+          <button class="icon-button" type="button" id="close-modal" aria-label="Close">
+            <svg aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <form id="new-lead-form" class="modal-form">
+          <div class="form-row">
+            <label class="field"><span>Name</span><input name="name" required maxlength="120" autocomplete="name" /></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+          </div>
+          <div class="form-row">
+            <label class="field"><span>Company</span><input name="company" maxlength="120" autocomplete="organization" /></label>
+            <label class="field"><span>Source</span>
+              <select name="source">
+                <option value="web_form">Web form</option>
+                <option value="email">Email</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+          </div>
+          <label class="field"><span>Message</span><textarea name="message" rows="5" required minlength="10" maxlength="6000"></textarea></label>
+          <p class="modal-hint">Synthetic demo only. Do not paste real customer data into this build.</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" type="button" id="cancel-modal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Add to queue</button>
+          </div>
+          <div class="inline-error" id="new-lead-error" hidden role="alert"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="method-modal" hidden>
+      <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="method-title">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">Method</p>
+            <h2 id="method-title">How the queue decides</h2>
+          </div>
+          <button class="icon-button" type="button" id="close-method" aria-label="Close">
+            <svg aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <div class="method-body">
+          <div class="method-principle"><svg aria-hidden="true"><use href="#i-shield"></use></svg><p><strong>The model reads and drafts. It never decides.</strong> A deterministic score and routing rule sit between the model and your queue. Every reply waits for a human stamp.</p></div>
+          <div class="method-grid">
+            <section><h3>Signal score</h3><p>Intent, budget, timeline, urgency, company evidence, confidence, and verified quotes. Spam and instruction-like text can only lower the score.</p></section>
+            <section><h3>Routing</h3><p>Spam to the spam queue. Support to support. A score of 70+ goes to enterprise; lower scores go to SMB. Low confidence or an injection pattern goes to review.</p></section>
+            <section><h3>Evidence check</h3><p>Every quote must be an exact substring of the lead message. A model reply with no verified quote is rejected and retried, not shown.</p></section>
+            <section><h3>Audit trail</h3><p>Received, analysed, drafted, edited, approved, rejected, or marked spam. The trail stays with the lead.</p></section>
+          </div>
+          <p class="method-foot">This demo does not send email, write to a CRM, or call a human. Approve records the decision locally.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="/static/app.js" type="module"></script>
+  </body>
+</html>
